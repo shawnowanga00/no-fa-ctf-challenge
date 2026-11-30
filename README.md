@@ -59,3 +59,30 @@ This project is intended for educational purposes only. All activities were cond
 **GitHub:** [@shawnowanga00](https://github.com/shawnowanga00)
 
 Interests: Cybersecurity | Data Science | Technology
+## Screenshot Evidence
+
+The following screenshots provide visual evidence of the practical activities performed during the CTF challenges.
+
+### Network Troubleshooting and System Updates
+
+![DNS Troubleshooting](screenshots/Screenshot%202026-11-24%20172548.png)
+
+![Kali Linux System Update](screenshots/Screenshot%202026-11-24%20172617.png)
+
+### Password Hash Identification and Cracking
+
+![Password Hash Identification](screenshots/Screenshot%202026-11-24%20172657.png)
+
+![Password Hash Preparation](screenshots/Screenshot%202026-11-24%20172723.png)
+
+![John the Ripper](screenshots/Screenshot%202026-11-24%20172804.png)
+
+### Flask-Unsign Installation and Exploration
+
+![Flask-Unsign Installation](screenshots/Screenshot%202026-11-24%20172826.png)
+
+![Flask-Unsign Evidence 2](screenshots/Screenshot%202026-11-24%20172848.png)
+
+![Flask-Unsign Evidence 3](screenshots/Screenshot%202026-11-24%20172916.png)
+
+![Additional CTF Evidence](screenshots/Screenshot%202026-11-24%20172939.png)
