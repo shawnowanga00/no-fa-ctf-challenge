@@ -1,129 +1,165 @@
-# CTF Challenge Methodology
+# Methodology
 
-## 1. Introduction
+## Setting Up the Kali Linux Environment
 
-This project involved completing a Capture The Flag (CTF) cybersecurity challenge in a controlled environment. The objective was to investigate the target application, identify potential security weaknesses, analyze available information, and exploit the identified vulnerabilities to retrieve the required flag.
+The practical activities were conducted using Kali Linux running in Oracle VirtualBox. The Kali Linux terminal was used to execute commands, manage tools, troubleshoot network connectivity, and perform security-related tasks.
 
-The challenge provided practical experience in penetration testing, web application security, Linux command-line operations, and vulnerability analysis.
+The first step involved checking the system's network connectivity to ensure that the necessary tools and packages could be accessed.
 
-## 2. Objectives
+## Network Connectivity Troubleshooting
 
-The main objectives of this exercise were:
+During the initial setup, I encountered a DNS resolution problem while attempting to update the Kali Linux package repositories.
 
-- Understand the structure and functionality of the target application.
-- Identify potential security vulnerabilities through reconnaissance and enumeration.
-- Analyze application responses and identify possible attack vectors.
-- Investigate authentication and session management mechanisms.
-- Use appropriate cybersecurity tools to test identified weaknesses.
-- Successfully retrieve the required challenge information and flag.
-- Document the methodology, tools, findings, and lessons learned.
+I first executed:
 
-## 3. Environment and Tools Used
+`sudo apt update`
 
-The exercise was conducted using the following environment and tools:
+The command returned a temporary failure resolving `http.kali.org`. To investigate the problem, I tested connectivity using Google's public DNS IP address:
 
-| Tool | Purpose |
-|---|---|
-| Kali Linux | Main penetration testing environment. |
-| Terminal | Executing commands and interacting with the system. |
-| Nmap | Network reconnaissance and service identification, where applicable. |
-| Wget | Downloading challenge files from the provided challenge server. |
-| Python 3 | Running scripts and analyzing application data. |
-| Flask-Unsign | Analyzing and decoding Flask session cookies. |
-| Web Browser | Accessing and interacting with the target web application. |
+`ping -c 4 8.8.8.8`
 
-## 4. Methodology
+The test was successful, indicating that the system could communicate with an external IP address.
 
-### 4.1 Reconnaissance
+However, testing connectivity using:
 
-The first stage involved understanding the challenge environment and identifying the available resources.
+`ping -c 4 google.com`
 
-The challenge description and provided information were examined to determine the target application, available files, and possible areas of investigation.
+initially failed because the hostname could not be resolved.
 
-This stage helped establish an initial understanding of the challenge before performing further analysis.
+To address this issue, I opened the DNS configuration file:
 
-### 4.2 Enumeration and Information Gathering
+`sudo nano /etc/resolv.conf`
 
-Enumeration involved collecting additional information from the challenge environment.
+After making the necessary DNS configuration adjustment, I repeated the hostname connectivity test. Google successfully resolved to an IP address, and all four ping packets were received.
 
-The available challenge resources were examined, and relevant files were downloaded for investigation.
+This confirmed that DNS resolution was working.
 
-The `wget` command was used to retrieve the provided database file from the challenge server.
+## Updating the Kali Linux System
 
-The downloaded file was then examined to understand its contents and identify information that could assist in solving the challenge.
+After resolving the DNS issue, I updated the package repositories using:
 
-### 4.3 Database Analysis
+`sudo apt update`
 
-The downloaded database file was investigated to identify useful information.
+The update completed successfully, downloading approximately 77.2 MB of package information.
 
-Particular attention was given to the stored user information and other relevant database records.
+This ensured that the system could access the Kali Linux repositories and retrieve the required security tools.
 
-This stage helped establish a better understanding of how the application stored and managed user-related information.
+## Identifying and Preparing Password Hashes
 
-### 4.4 Web Application and Session Analysis
+The next activity involved working with a password hash file named `admin`.
 
-Further investigation focused on the application's session management mechanism.
+I used terminal commands such as:
 
-The challenge involved examining a Flask-based session cookie to understand how session information was represented and encoded.
+- `pwd` – To identify the current working directory.
+- `ls -la` – To list files, including hidden files.
+- `cat admin` – To inspect the contents of the hash file.
 
-Python and the Flask-Unsign utility were used to decode and inspect the available session cookie.
+The hash was identified as a SHA-256 hash.
 
-The command-line approach helped reveal the information stored within the cookie and provided a basis for further investigation.
+This provided the necessary information for selecting the appropriate password-cracking format.
 
-### 4.5 Vulnerability Investigation
+## Preparing the Password Wordlist
 
-After examining the available information, attention was directed towards identifying weaknesses in the application's security implementation.
+I identified the RockYou wordlist in the Kali Linux wordlists directory.
 
-The investigation focused on understanding how session data was handled and whether the application's session-management mechanism could be manipulated.
+Since the wordlist was compressed, I extracted it using:
 
-The findings helped determine the possible attack path and guided the subsequent testing process.
+`sudo gunzip /usr/share/wordlists/rockyou.txt.gz`
 
-### 4.6 Exploitation and Flag Retrieval
+I then confirmed that the extracted file was available:
 
-Using the information gathered during reconnaissance, enumeration, and session analysis, the identified weakness was investigated further.
+`ls -lh /usr/share/wordlists/rockyou.txt`
 
-The relevant tools and techniques were applied within the authorized CTF environment.
+The RockYou wordlist contains commonly used passwords and can be used for dictionary-based password auditing.
 
-The objective was to demonstrate the security weakness and retrieve the required challenge flag.
+## Password Hash Cracking Using John the Ripper
 
-The challenge was successfully completed after obtaining the required information.
+I used John the Ripper to perform a dictionary-based password audit against the identified SHA-256 hash.
 
-## 5. Findings and Observations
+The command executed was:
 
-The exercise provided several important observations:
+`john --format=Raw-SHA256 --wordlist=/usr/share/wordlists/rockyou.txt admin`
 
-- Web applications may expose useful information through improperly secured resources.
-- Database files can contain valuable information that assists security investigations.
-- Session cookies should be examined carefully because they play an important role in web application authentication.
-- Weak session-management implementations can introduce security risks.
-- Command-line tools and Python utilities are useful for analyzing web application security.
+John the Ripper loaded the hash and compared it against password candidates from the RockYou wordlist.
 
-## 6. Security Recommendations
+The tool successfully identified the corresponding password.
 
-Based on the areas investigated during the challenge, the following security recommendations are suggested:
+To display the recovered result, I executed:
 
-1. Implement secure session management mechanisms.
-2. Protect sensitive database files against unauthorized access.
-3. Use strong secret keys for signing application session cookies.
-4. Avoid exposing sensitive user information through application resources.
-5. Implement appropriate access controls and authentication mechanisms.
-6. Regularly assess web applications for security vulnerabilities.
-7. Monitor application activity for suspicious access attempts.
+`john --show --format=Raw-SHA256 admin`
 
-## 7. Conclusion
+This confirmed that the password hash had been successfully cracked.
 
-This CTF exercise provided practical experience in cybersecurity investigation and web application security testing.
+## Installing and Exploring Flask-Unsign
 
-Through reconnaissance, enumeration, database analysis, and session-cookie investigation, I gained a better understanding of how web applications operate and how security weaknesses can be identified.
+Another activity involved preparing Flask-Unsign, a security testing utility used to inspect and work with Flask session cookies.
 
-The exercise also improved my ability to use Kali Linux, Python, and command-line security tools to investigate technical problems.
+My initial attempt to execute the module indicated that Flask-Unsign was not installed.
 
-Overall, the challenge strengthened my practical knowledge of penetration testing and demonstrated the importance of secure database handling and session management in web applications.
+I therefore installed it using:
 
-## 8. Evidence and Documentation
+`python3 -m pip install flask-unsign --break-system-packages`
 
-Screenshots and supporting evidence from the exercise are included in the project's `screenshots/` directory.
+After installation, I verified that the utility was available by executing:
 
-These materials provide visual documentation of the commands executed, analysis performed, and important stages of the challenge.
+`python3 -m flask_unsign --help`
 
-The evidence supports the methodology and demonstrates the practical work completed during the exercise.
+The help output displayed the available options, including:
+
+- `--decode`: Decodes Flask session cookies.
+- `--unsign`: Attempts to identify the secret key used to sign a session cookie.
+- `--sign`: Creates a signed session cookie when provided with the required secret key.
+- `--cookie`: Specifies the session cookie to be examined.
+
+This confirmed that Flask-Unsign had been successfully installed and was ready for further security testing.
+
+## Documentation and Evidence Collection
+
+Throughout the practical activities, screenshots were captured to document the commands executed, tools installed, troubleshooting procedures, and results obtained.
+
+The screenshots were uploaded to the GitHub repository under the `screenshots` directory to provide visual evidence of the practical work.
+
+# Tools and Technologies Used
+
+The following tools and technologies were used during the practical activities:
+
+- **Kali Linux:** Operating system used for the security exercises.
+- **Oracle VirtualBox:** Virtualization software used to run Kali Linux.
+- **Terminal:** Used to execute Linux commands and manage the environment.
+- **John the Ripper:** Used for dictionary-based password hash auditing.
+- **RockYou Wordlist:** Used as a password candidate list.
+- **Flask-Unsign:** Used to explore Flask session cookie security.
+- **Ping:** Used to test network connectivity and DNS resolution.
+- **APT:** Used to update package repositories.
+
+# Challenges Encountered and Solutions
+
+During the practical activities, I encountered several challenges:
+
+**DNS Resolution Failure**
+
+The Kali Linux system initially failed to resolve external domain names. Although connectivity to an external IP address was successful, domain-based connectivity tests failed.
+
+*Solution:* I inspected and adjusted the DNS configuration through `/etc/resolv.conf`. Subsequent connectivity tests confirmed that DNS resolution was working.
+
+**Compressed Wordlist**
+
+The RockYou wordlist was initially stored in a compressed format.
+
+*Solution:* I used the `gunzip` command to extract the wordlist before using it with John the Ripper.
+
+**Flask-Unsign Not Installed**
+
+My initial attempt to execute Flask-Unsign returned a module-not-found error.
+
+*Solution:* I installed the utility using Python's package manager and verified its availability through the help command.
+
+# Conclusion
+
+The practical exercises provided valuable hands-on experience in using Kali Linux for cybersecurity activities.
+
+I gained practical exposure to network troubleshooting, DNS configuration, Linux command-line operations, password hash auditing using John the Ripper, and preparing Flask-Unsign for session cookie security testing.
+
+The exercises also demonstrated the importance of troubleshooting technical problems, understanding security tools, and documenting practical results.
+
+Overall, the experience strengthened my understanding of Linux-based security testing and provided an opportunity to apply cybersecurity concepts in a practical environment.
